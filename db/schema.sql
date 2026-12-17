@@ -11,7 +11,12 @@ CREATE TABLE produto (
     preco     NUMERIC(10,2) NOT NULL CHECK (preco >= 0),   -- dinheiro: nunca FLOAT
     categoria TEXT          NOT NULL,
     setor     TEXT          NOT NULL CHECK (setor IN ('cozinha', 'churrasqueira', 'drinks')),
-    ativo     BOOLEAN       NOT NULL DEFAULT true          -- false = saiu do cardápio, mas fica no histórico
+    ativo     BOOLEAN       NOT NULL DEFAULT true,         -- false = saiu do cardápio, mas fica no histórico
+    -- Campos fiscais da NFC-e (acrescentados depois, com ALTER TABLE). Texto, porque código pode começar com zero.
+    ncm       TEXT CHECK (ncm   ~ '^[0-9]{8}$'),           -- tipo da mercadoria (8 dígitos)
+    cfop      TEXT CHECK (cfop  ~ '^[0-9]{4}$'),           -- tipo de operação (4 dígitos)
+    csosn     TEXT CHECK (csosn ~ '^[0-9]{3}$'),           -- tributação no Simples Nacional (3 dígitos)
+    cest      TEXT CHECK (cest  ~ '^[0-9]{7}$')            -- só para alguns produtos, ex.: bebidas (7 dígitos)
 );
 
 -- Mesas físicas do bar
