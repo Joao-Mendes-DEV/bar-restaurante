@@ -85,3 +85,17 @@ CREATE TABLE pagamento (
     CHECK ( (forma =  'fiado' AND cliente_id IS NOT NULL)
          OR (forma <> 'fiado' AND cliente_id IS NULL) )
 );
+
+-- Notas fiscais (NFC-e). Uma comanda pode ter várias notas (conta dividida).
+CREATE TABLE nota_fiscal (
+    id INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    comanda_id INTEGER NOT NULL REFERENCES comanda(id),
+    numero INTEGER NOT NULL CHECK (numero > 0),
+    serie INTEGER NOT NULL CHECK (serie  >= 0),
+    chave_acesso TEXT NOT NULL UNIQUE CHECK (chave_acesso   ~ '^[0-9]{44}$'),
+    valor NUMERIC(10,2) NOT NULL CHECK (valor > 0),
+    situacao TEXT NOT NULL DEFAULT 'autorizada' CHECK (situacao IN ('autorizada', 'cancelada', 'rejeitada', 'contingencia')),
+    emitida_em TIMESTAMPTZ NOT NULL DEFAULT now(),
+    cpf_consumidor TEXT CHECK (cpf_consumidor   ~ '^[0-9]{11}$'),
+    UNIQUE (serie, numero)
+);
