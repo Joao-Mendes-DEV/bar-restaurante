@@ -13,6 +13,22 @@ app.get('/produtos', async (req, res) => {
     res.json(resultado.rows);
 });
 
+app.get('/produtos/:id', async (req, res) => {
+    const id = req.params.id;
+
+    const resultado = await pool.query(
+        'SELECT * FROM produto WHERE id = $1',
+        [id]
+    );
+
+    if (resultado.rows.length === 0) {
+        return res.status(404).json({ erro: 'Produto não encontrado' });
+    }
+
+    res.json(resultado.rows[0]);
+});
+
 app.listen(PORTA, () => {
     console.log(`Servidor rodando em http://localhost:${PORTA}`);
 });
+
