@@ -14,7 +14,11 @@ app.get('/produtos', async (req, res) => {
 });
 
 app.get('/produtos/:id', async (req, res) => {
-    const id = req.params.id;
+    const id = Number(req.params.id);
+
+    if (!Number.isInteger(id) || id <= 0) {
+        return res.status(400).json({ erro: 'Id inválido' });
+    }
 
     const resultado = await pool.query(
         'SELECT * FROM produto WHERE id = $1',
